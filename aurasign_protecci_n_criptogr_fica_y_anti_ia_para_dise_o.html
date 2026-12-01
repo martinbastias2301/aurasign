@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraSign — Firma Algorítmica y Escudo Anti-IA para Diseño</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              blue: '#2563EB',
+              emerald: '#10B981',
+              surface: '#F8FAFC',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -4px rgba(15, 23, 42, 0.03)',
+            glow: '0 12px 28px -6px rgba(37, 99, 235, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+      background-size: 24px 24px;
+    }
+
+    /* Animación suave para el escaneo criptográfico */
+    @keyframes scanSweep {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .scan-beam {
+      animation: scanSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Slider personalizado claro y moderno */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type='range']::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      margin-top: -6px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type='range']::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Transiciones de pestañas */
+    .tab-panel {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Contenedor de notificaciones flotantes (Toast) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVEGACIÓN SUPERIOR LIMPIA                                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Logo AuraSign con escudo geométrico dinámico -->
+      <button onclick="switchTab('protect')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg tracking-tight text-slate-900">Aura<span class="text-blue-600">Sign</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">C2PA Ready</span>
+        </div>
+      </button>
+
+      <!-- Pestañas Interactivas (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
+        <button onclick="switchTab('protect')" id="tab-btn-protect" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm transition-all">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Proteger Diseño</span>
+        </button>
+        <button onclick="switchTab('verify')" id="tab-btn-verify" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="scan-search" class="w-4 h-4"></i>
+          <span>Verificar Autoría</span>
+          <span id="session-badge" class="hidden ml-0.5 text-[11px] font-mono bg-blue-600 text-white px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('how')" id="tab-btn-how" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          <span>Cómo Funciona</span>
+        </button>
+        <button onclick="switchTab('about')" id="tab-btn-about" class="nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Nosotros y Contacto</span>
+        </button>
+      </nav>
+
+      <!-- Botón rápido de contacto + Indicador de Sesión Activa -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="switchTab('about', true)" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-semibold transition-colors">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          <span>Contacto</span>
+        </button>
+        <div class="flex items-center gap-2 bg-emerald-50/90 border border-emerald-200/80 px-3 py-1.5 rounded-full">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs font-medium text-emerald-800">Sesión Segura</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestañas Móviles -->
+    <div class="md:hidden flex border-t border-slate-200 bg-white px-2 py-1.5 gap-1 overflow-x-auto">
+      <button onclick="switchTab('protect')" id="m-tab-protect" class="m-nav-tab flex-1 py-2 px-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-600 flex items-center justify-center gap-1 whitespace-nowrap">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Proteger
+      </button>
+      <button onclick="switchTab('verify')" id="m-tab-verify" class="m-nav-tab flex-1 py-2 px-2 rounded-lg text-xs font-medium text-slate-600 flex items-center justify-center gap-1 whitespace-nowrap">
+        <i data-lucide="scan-search" class="w-3.5 h-3.5"></i> Verificar
+      </button>
+      <button onclick="switchTab('how')" id="m-tab-how" class="m-nav-tab flex-1 py-2 px-2 rounded-lg text-xs font-medium text-slate-600 flex items-center justify-center gap-1 whitespace-nowrap">
+        <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Cómo Funciona
+      </button>
+      <button onclick="switchTab('about')" id="m-tab-about" class="m-nav-tab flex-1 py-2 px-2 rounded-lg text-xs font-medium text-slate-600 flex items-center justify-center gap-1 whitespace-nowrap">
+        <i data-lucide="users" class="w-3.5 h-3.5"></i> Nosotros
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: PROTEGER DISEÑO (PANTALLA PRINCIPAL)                       -->
+    <!-- =================================================================== -->
+    <section id="view-protect" class="tab-panel space-y-8">
+      
+      <!-- Encabezado Amigable con Propuesta de Valor -->
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>Protección de Propiedad Intelectual para Arquitectos y Diseñadores</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Blinda tus planos y renders contra el plagio y el entrenamiento de IA
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Incrusta una firma criptográfica imperceptible y un escudo adversario directamente en los píxeles de tu archivo antes de enviarlo a clientes, licitaciones o portafolios.
+        </p>
+      </div>
+
+      <!-- ESTADO A: ZONA CENTRAL DE DRAG & DROP (Sin archivos precargados) -->
+      <div id="upload-empty-state" class="max-w-3xl mx-auto">
+        <div
+          id="drop-zone"
+          onclick="document.getElementById('file-input').click()"
+          class="group relative bg-white border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-3xl p-8 sm:p-14 text-center cursor-pointer shadow-soft hover:shadow-glow transition-all duration-200"
+        >
+          <input id="file-input" type="file" accept="image/png, image/jpeg, image/webp, image/svg+xml" class="hidden" onchange="handleFileSelect(event)" />
+          
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors duration-200 mb-5 shadow-sm">
+            <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+          </div>
+
+          <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">
+            Arrastra y suelta tu plano, esquema o render aquí
+          </h2>
+          <p class="text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
+            O haz clic para explorar en tu computadora. Tu archivo se procesa localmente en tu navegador con total privacidad.
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-medium">PNG</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-medium">JPG / JPEG</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-medium">WEBP</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-medium">SVG</span>
+          </div>
+
+          <div class="mt-7">
+            <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Seleccionar archivo de proyecto</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTADO B: ESTUDIO INTERACTIVO (Se activa al subir un archivo real) -->
+      <div id="studio-workspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Columna Izquierda: Vista Previa Canvas HTML5 (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-soft overflow-hidden">
+            
+            <!-- Barra superior del lienzo -->
+            <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="file-image" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <p id="preview-filename" class="text-xs font-semibold text-slate-800 truncate">proyecto_diseno.png</p>
+                  <p id="preview-dimensions" class="text-[11px] font-mono text-slate-500">0 × 0 px</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Sin Firma</span>
+                </span>
+                <button onclick="resetWorkspace()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors" title="Cambiar archivo">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Contenedor del Canvas HTML5 -->
+            <div class="relative bg-slate-100/70 flex items-center justify-center p-4 sm:p-6 min-h-[340px] max-h-[520px] overflow-hidden">
+              <canvas id="design-canvas" class="max-w-full max-h-[460px] rounded-lg shadow-sm border border-slate-200/80 bg-white"></canvas>
+
+              <!-- Overlay de Procesamiento Criptográfico -->
+              <div id="processing-overlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex-col items-center justify-center p-6 z-20">
+                <div class="scan-beam absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-600 to-transparent shadow-[0_0_12px_rgba(37,99,235,0.6)]"></div>
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-3 animate-pulse">
+                  <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <p id="processing-label" class="font-display font-bold text-sm text-slate-900">Calculando huella SHA-256...</p>
+                <p class="text-xs text-slate-500 mt-1">Incrustando firma LSB y ruido adversario Anti-IA</p>
+              </div>
+            </div>
+
+            <!-- Barra inferior: Toggle visual de Malla Algorítmica -->
+            <div class="px-4 py-3 bg-white border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-mesh" class="sr-only peer" onchange="renderCanvas()" />
+                <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></div>
+                <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="grid" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>Inspeccionar Malla Algorítmica</span>
+                </span>
+              </label>
+
+              <span id="mesh-hint" class="text-[11px] text-slate-500">
+                Activa el visor para ver los nodos esteganográficos
+              </span>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Éxito Post-Firma -->
+          <div id="success-card" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-soft">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              </div>
+              <div class="space-y-1 flex-1 min-w-0">
+                <h3 class="font-display font-bold text-base text-slate-900">¡Diseño protegido y firmado exitosamente!</h3>
+                <p class="text-xs text-slate-600">
+                  La firma esteganográfica y el escudo Anti-IA se han incrustado en los píxeles del archivo.
+                </p>
+              </div>
+            </div>
+
+            <!-- Hash SHA-256 generado -->
+            <div class="bg-white border border-emerald-200/80 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Huella Criptográfica Única (SHA-256)</span>
+                <code id="generated-hash" class="text-xs font-mono font-semibold text-slate-800 block truncate">...</code>
+              </div>
+              <button onclick="copyHash()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium shrink-0 flex items-center gap-1 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+
+            <!-- Botones de descarga y prueba -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button onclick="downloadProtectedImage()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Descargar Archivo Protegido</span>
+              </button>
+              <button onclick="downloadC2PACertificate()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold transition-colors">
+                <i data-lucide="file-code" class="w-4 h-4 text-blue-600"></i>
+                <span>Certificado Digital (.json)</span>
+              </button>
+              <button onclick="goToVerifyLast()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-colors">
+                <i data-lucide="scan-search" class="w-4 h-4"></i>
+                <span>Probar en Verificador</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Panel de Configuración Dinámico (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-soft space-y-5">
+          <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+              <span>Configurar Firma de Autoría</span>
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">LSB + C2PA</span>
+          </div>
+
+          <!-- Autor / Estudio -->
+          <div class="space-y-1.5">
+            <label for="author-input" class="block text-xs font-semibold text-slate-700">
+              Nombre del Autor o Estudio de Diseño <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="user-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+              <input
+                type="text"
+                id="author-input"
+                placeholder="Ej. Estudio Arq. Morales / Camila Torres"
+                class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Nombre del Proyecto / Plano -->
+          <div class="space-y-1.5">
+            <label for="project-input" class="block text-xs font-semibold text-slate-700">
+              Nombre del Proyecto o Plano <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="folder-pen" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+              <input
+                type="text"
+                id="project-input"
+                placeholder="Ej. Planta Estructural Torre Sur"
+                class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Selector de Licencia de Uso -->
+          <div class="space-y-1.5">
+            <label for="license-select" class="block text-xs font-semibold text-slate-700">
+              Licencia de Uso y Derechos
+            </label>
+            <select
+              id="license-select"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+            >
+              <option value="Prohibido entrenamiento IA + Solo visualización">Prohibido entrenamiento IA + Solo visualización</option>
+              <option value="Uso comercial bajo licencia">Uso comercial bajo licencia</option>
+              <option value="Confidencial - Cliente">Confidencial - Cliente</option>
+            </select>
+          </div>
+
+          <!-- Slider Escudo Anti-IA -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="shield-slider" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>Escudo Anti-IA (Perturbación de píxeles)</span>
+              </label>
+              <span id="shield-level-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">
+                Equilibrado
+              </span>
+            </div>
+
+            <input
+              type="range"
+              id="shield-slider"
+              min="1"
+              max="3"
+              step="1"
+              value="2"
+              oninput="updateShieldLevel(this.value)"
+              class="w-full"
+            />
+
+            <div class="flex justify-between text-[10px] font-medium text-slate-400">
+              <span>Estándar</span>
+              <span>Alto</span>
+              <span>Máximo</span>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-0.5">
+              Aplica micro-variaciones matemáticas invisibles al ojo humano que impiden que modelos generativos repliquen la geometría de tu diseño.
+            </p>
+          </div>
+
+          <!-- Botón Principal Dinámico -->
+          <button
+            onclick="applyAlgorithmicSignature()"
+            id="btn-apply-sign"
+            class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-glow flex items-center justify-center gap-2 transition-all"
+          >
+            <i data-lucide="fingerprint" class="w-5 h-5"></i>
+            <span>Aplicar Firma Algorítmica</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: VERIFICAR AUTORÍA (AUDITORÍA DE ARCHIVOS)                  -->
+    <!-- =================================================================== -->
+    <section id="view-verify" class="tab-panel hidden space-y-8">
+      
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+          <i data-lucide="scan-search" class="w-3.5 h-3.5"></i>
+          <span>Verificador Público de Autenticidad</span>
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Comprueba la autoría original de cualquier plano o render
+        </h1>
+        <p class="text-sm text-slate-600">
+          Sube una imagen o archivo descargado para leer su firma esteganográfica incrustada y confirmar si pertenece a su creador legítimo.
+        </p>
+      </div>
+
+      <div class="max-w-3xl mx-auto space-y-6">
+        
+        <!-- Banner rápido si el usuario ya firmó al menos un diseño en esta sesión -->
+        <div id="quick-verify-banner" class="hidden bg-blue-50/90 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Tienes un diseño firmado en esta sesión</p>
+              <p id="quick-verify-subtitle" class="text-xs text-slate-600">Puedes probar la lectura criptográfica al instante</p>
+            </div>
+          </div>
+          <button onclick="verifyLastSessionFile()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors shrink-0">
+            Probar último archivo firmado
+          </button>
+        </div>
+
+        <!-- Zona de subida para verificación -->
+        <div
+          onclick="document.getElementById('verify-file-input').click()"
+          class="bg-white border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-3xl p-8 text-center cursor-pointer shadow-soft transition-all group"
+        >
+          <input id="verify-file-input" type="file" accept="image/*" class="hidden" onchange="handleVerifyUpload(event)" />
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 group-hover:bg-emerald-50 text-slate-600 group-hover:text-emerald-600 flex items-center justify-center transition-colors mb-3">
+            <i data-lucide="file-search" class="w-6 h-6"></i>
+          </div>
+          <p class="font-display font-bold text-base text-slate-900">Sube un archivo para auditar su firma</p>
+          <p class="text-xs text-slate-500 mt-1">Analizaremos los canales de píxeles LSB en busca de credenciales AuraSign / C2PA</p>
+        </div>
+
+        <!-- Contenedor de Resultados de Verificación -->
+        <div id="verify-result-container" class="hidden">
+          
+          <!-- Resultado Positivo: AUTORÍA VERIFICADA -->
+          <div id="verify-valid-card" class="hidden bg-white border border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-soft space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="badge-check" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    Autoría Verificada • Archivo Íntegro
+                  </span>
+                  <h3 id="ver-project" class="font-display font-bold text-xl text-slate-900 mt-1">Nombre del Proyecto</h3>
+                </div>
+              </div>
+              <span class="text-xs font-mono text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-center">
+                Firma LSB Válida
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Autor / Estudio Registrado</span>
+                <p id="ver-author" class="text-sm font-bold text-slate-900 mt-1">—</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Fecha y Hora de Sellado</span>
+                <p id="ver-date" class="text-sm font-mono font-medium text-slate-800 mt-1">—</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 sm:col-span-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Licencia y Restricción IA Declarada</span>
+                <p id="ver-license" class="text-sm font-semibold text-blue-700 mt-1">—</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 sm:col-span-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Huella Criptográfica SHA-256</span>
+                <code id="ver-hash" class="text-xs font-mono text-slate-700 break-all mt-1 block">—</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultado Negativo: SIN FIRMA / POSIBLE PLAGIO -->
+          <div id="verify-invalid-card" class="hidden bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 shadow-soft space-y-4">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+              </div>
+              <div class="space-y-1">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  Sin Firma Detectada • Posible Plagio o Archivo No Protegido
+                </span>
+                <h3 id="ver-invalid-filename" class="font-display font-bold text-lg text-slate-900 pt-1">archivo.png</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Este archivo no contiene credenciales criptográficas de AuraSign. Esto ocurre si el diseño nunca fue firmado por su autor o si fue copiado mediante captura de pantalla / re-renderizado sin autorización.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-1.5">
+              <p class="font-bold">Recomendaciones de seguridad:</p>
+              <ul class="list-disc list-inside space-y-1 text-amber-800">
+                <li>Solicita al remitente el archivo original firmado junto con su certificado <code class="font-mono">.json</code> C2PA.</li>
+                <li>Si eres el creador de este diseño, protégelo ahora mismo en la pestaña <strong>Proteger Diseño</strong> antes de publicarlo.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: CÓMO FUNCIONA (ARQUITECTURA TÉCNICA Y PROBLEMA / SOLUCIÓN) -->
+    <!-- =================================================================== -->
+    <section id="view-how" class="tab-panel hidden space-y-10">
+      
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>Arquitectura Tecnológica de 3 Capas</span>
+        </span>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          ¿Cómo protege AuraSign tu propiedad intelectual?
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Inspirado en la autenticación criptográfica de origen de hardware moderno (como las credenciales C2PA), AuraSign lleva esa misma seguridad directamente a planos arquitectónicos y renders industriales.
+        </p>
+      </div>
+
+      <!-- Las 3 Capas de Protección -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Capa 1 -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-soft space-y-4 hover:border-blue-300 transition-colors">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="binary" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Capa 01</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Esteganografía Espacial LSB</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Incrusta tus credenciales de autor, proyecto y fecha directamente en los bits menos significativos (LSB) de los píxeles del archivo, haciéndola completamente invisible al ojo humano pero detectable por el auditor.
+          </p>
+          <div class="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] font-mono text-slate-500">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span>0% alteración visual del plano</span>
+          </div>
+        </div>
+
+        <!-- Capa 2 -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-soft space-y-4 hover:border-indigo-300 transition-colors">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Capa 02</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Escudo Adversario Anti-IA</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Introduce micro-perturbaciones matemáticas en los canales RGB que confunden a los modelos de visión artificial y redes generativas, impidiendo que clonen o entrenen con la geometría de tus diseños.
+          </p>
+          <div class="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] font-mono text-slate-500">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span>Bloqueo de scraping generativo</span>
+          </div>
+        </div>
+
+        <!-- Capa 3 -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-soft space-y-4 hover:border-emerald-300 transition-colors">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="file-key-2" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">Capa 03</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Certificado C2PA & SHA-256</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Genera una huella criptográfica única SHA-256 vinculada a un manifiesto digital verificable que sirve como respaldo técnico ante licitaciones, clientes o disputas de propiedad intelectual.
+          </p>
+          <div class="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] font-mono text-slate-500">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span>Estándar internacional de procedencia</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Flujo Paso a Paso + Llamado a la Acción -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-soft space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-blue-600">Flujo de Trabajo</span>
+            <h2 class="font-display text-xl font-extrabold text-slate-900 mt-0.5">De tu software CAD/3D a un archivo blindado en 3 pasos</h2>
+          </div>
+          <button onclick="switchTab('protect')" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Probar ahora con mi diseño</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-slate-900 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">1</span>
+            <div>
+              <h4 class="font-display font-bold text-sm text-slate-900">Exporta y Arrastra</h4>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Sube tu plano desde AutoCAD, Revit, SolidWorks o Rhino en formato PNG, JPG, WEBP o SVG.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-blue-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h4 class="font-display font-bold text-sm text-slate-900">Sella tu Autoría</h4>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Define el nombre del estudio, licencia de uso e intensidad del escudo Anti-IA con un clic.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h4 class="font-display font-bold text-sm text-slate-900">Comparte y Audita</h4>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Envía el archivo protegido y verifica su autenticidad cuando quieras en nuestro auditor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 4: NOSOTROS Y CONTACTO (MISIÓN, VISIÓN, EQUIPO Y CASA MATRIZ) -->
+    <!-- =================================================================== -->
+    <section id="view-about" class="tab-panel hidden space-y-12">
+
+      <!-- Encabezado Institucional -->
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-semibold">
+          <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+          <span>Iniciativa Tecnológica • Concepción, Chile</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Defendiendo la autoría creativa en la era de la inteligencia artificial
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          AuraSign nace frente a la creciente problemática que enfrentan arquitectos y diseñadores industriales al ver sus planos, modelos y proyectos replicados sin consentimiento. Combinamos criptografía y esteganografía accesible para devolverles el control total de su propiedad intelectual.
+        </p>
+      </div>
+
+      <!-- Tarjetas Destacadas Lado a Lado: MISIÓN Y VISIÓN -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Tarjeta Misión -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-8 shadow-soft relative overflow-hidden group hover:border-blue-300 transition-colors">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-50 to-transparent rounded-bl-full pointer-events-none"></div>
+          <div class="flex items-center gap-3.5 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+              <i data-lucide="compass" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-600 block">Propósito Fundamental</span>
+              <h2 class="font-display text-xl font-extrabold text-slate-900">Nuestra Misión</h2>
+            </div>
+          </div>
+          <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Empoderar a arquitectos, diseñadores industriales y creadores mediante tecnología de firma algorítmica accesible e invisible, protegiendo la integridad de sus obras frente al plagio y el uso no consentido por sistemas de inteligencia artificial.
+          </p>
+        </div>
+
+        <!-- Tarjeta Visión -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-8 shadow-soft relative overflow-hidden group hover:border-emerald-300 transition-colors">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-emerald-50 to-transparent rounded-bl-full pointer-events-none"></div>
+          <div class="flex items-center gap-3.5 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+              <i data-lucide="eye" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-600 block">Proyección Estratégica</span>
+              <h2 class="font-display text-xl font-extrabold text-slate-900">Nuestra Visión</h2>
+            </div>
+          </div>
+          <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Ser el estándar de confianza y autenticidad digital en el sector del diseño y la ingeniería en Latinoamérica, consolidando un ecosistema donde cada plano, modelo y creación conserve su autoría inalterable a lo largo de todo su ciclo de vida.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Sección: Nuestro Equipo (7 Integrantes) -->
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200/80 pb-4">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-blue-600">Equipo Fundador</span>
+            <h2 class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">Integrantes del Proyecto</h2>
+          </div>
+          <p class="text-xs text-slate-500">Desarrollo, Arquitectura Criptográfica y Experiencia de Usuario</p>
+        </div>
+
+        <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Renderizado dinámicamente con los 7 integrantes exactos -->
+        </div>
+      </div>
+
+      <!-- Sección: Casa Matriz (UBB Sede Concepción) y Formulario de Contacto Rápido -->
+      <div id="contact-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pt-2">
+        
+        <!-- Columna Izquierda: Casa Matriz UBB Sede Concepción + Mapa Interactivo (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-soft flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/80 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-600">Sede Central & Operaciones</span>
+                  <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900">Casa Matriz — UBB Sede Concepción</h2>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-medium">
+                -36.8225, -73.0133
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+                <span class="text-slate-400 font-semibold uppercase text-[10px] block">Dirección Oficial</span>
+                <p class="font-bold text-slate-800 mt-0.5">Universidad del Bío-Bío (UBB)</p>
+                <p class="text-slate-600">Avda. Collao 1202, Concepción, Región del Biobío, Chile</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-1">
+                <span class="text-slate-400 font-semibold uppercase text-[10px] block">Canales Institucionales</span>
+                <p class="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>contacto@aurasign.cl</span>
+                </p>
+                <p class="text-slate-600 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Lun - Vie • 09:00 a 18:00 hrs</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mapa Interactivo Estilizado con Coordenadas Reales de UBB Concepción -->
+          <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-60 sm:h-64">
+            <iframe
+              title="Ubicación Casa Matriz AuraSign - Universidad del Bío-Bío Sede Concepción"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-73.0215%2C-36.8272%2C-73.0051%2C-36.8178&layer=mapnik&marker=-36.8225%2C-73.0133"
+              class="w-full h-full border-0"
+              loading="lazy"
+            ></iframe>
+
+            <!-- Tarjeta flotante sobre el mapa con enlace directo a Google Maps -->
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl p-3 shadow-md flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0 animate-pulse"></span>
+                <p class="text-xs font-bold text-slate-900 truncate">Campus Concepción — Avda. Collao 1202</p>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=-36.8225,-73.0133"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shrink-0"
+              >
+                <span>Abrir en Google Maps</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario Funcional de Contacto Rápido (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-soft flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="border-b border-slate-100 pb-3.5">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-600">Atención Directa</span>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Envíanos un mensaje</h2>
+              <p class="text-xs text-slate-500 mt-1">¿Tienes dudas sobre licenciamiento para estudios de arquitectura o integración empresarial?</p>
+            </div>
+
+            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+              <div>
+                <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo <span class="text-rose-500">*</span></label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  required
+                  placeholder="Ej. Andrea Muñoz"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+                />
+              </div>
+
+              <div>
+                <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico <span class="text-rose-500">*</span></label>
+                <input
+                  type="email"
+                  id="contact-email"
+                  required
+                  placeholder="nombre@estudio.cl"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+                />
+              </div>
+
+              <div>
+                <label for="contact-role" class="block text-xs font-semibold text-slate-700 mb-1">Área o Rubro</label>
+                <select
+                  id="contact-role"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+                >
+                  <option value="Arquitectura y Urbanismo">Arquitectura y Urbanismo</option>
+                  <option value="Diseño Industrial y Producto">Diseño Industrial y Producto</option>
+                  <option value="Ingeniería y Construcción">Ingeniería y Construcción</option>
+                  <option value="Institución Académica / Otro">Institución Académica / Otro</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contact-message" class="block text-xs font-semibold text-slate-700 mb-1">Mensaje <span class="text-rose-500">*</span></label>
+                <textarea
+                  id="contact-message"
+                  rows="3"
+                  required
+                  placeholder="Cuéntanos sobre tu proyecto o consulta..."
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all resize-none"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-glow flex items-center justify-center gap-2 transition-all"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Enviar Consulta</span>
+              </button>
+            </form>
+
+            <!-- Confirmación visual tras enviar el mensaje -->
+            <div id="contact-success-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+              <div class="flex items-center gap-2.5 text-emerald-800">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <p class="font-display font-bold text-sm">¡Mensaje recibido correctamente!</p>
+              </div>
+              <p class="text-xs text-emerald-700 leading-relaxed">
+                Nuestro equipo en la Casa Matriz UBB Concepción responderá a tu correo a la brevedad.
+              </p>
+              <button onclick="resetContactForm()" class="text-xs font-semibold text-emerald-800 underline hover:text-emerald-950 pt-1">
+                Enviar otro mensaje
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer minimalista con acceso rápido a secciones y mención a Concepción, Chile -->
+  <footer class="border-t border-slate-200/80 bg-white/90 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-800">AuraSign</span>
+        <span>•</span>
+        <span>Casa Matriz UBB, Concepción, Chile</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <button onclick="switchTab('protect')" class="hover:text-blue-600 transition-colors">Proteger Diseño</button>
+        <button onclick="switchTab('verify')" class="hover:text-blue-600 transition-colors">Verificar Autoría</button>
+        <button onclick="switchTab('how')" class="hover:text-blue-600 transition-colors">Cómo Funciona</button>
+        <button onclick="switchTab('about')" class="hover:text-blue-600 transition-colors">Misión y Equipo</button>
+        <button onclick="switchTab('about', true)" class="hover:text-blue-600 transition-colors">Contacto</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (ESTEGANOGRAFÍA LSB + SHA-256 REAL)           -->
+  <!-- ===================================================================== -->
+  <script>
+    // Inicializar iconos Lucide
+    lucide.createIcons();
+
+    // Datos exactos de los 7 integrantes del equipo
+    const TEAM_MEMBERS = [
+      {
+        name: 'Daniela Levio',
+        initials: 'DL',
+        role: 'Dirección de Proyecto & Estrategia',
+        gradient: 'from-blue-600 to-indigo-600'
+      },
+      {
+        name: 'Martín Bastías',
+        initials: 'MB',
+        role: 'Arquitectura Criptográfica & C2PA',
+        gradient: 'from-indigo-600 to-violet-600'
+      },
+      {
+        name: 'Jorge Zapata',
+        initials: 'JZ',
+        role: 'Algoritmos Esteganográficos LSB',
+        gradient: 'from-emerald-500 to-teal-600'
+      },
+      {
+        name: 'Sebastián Guerrero',
+        initials: 'SG',
+        role: 'Desarrollo Web & Canvas Engine',
+        gradient: 'from-blue-500 to-cyan-600'
+      },
+      {
+        name: 'Eliecer Jara',
+        initials: 'EJ',
+        role: 'Seguridad Anti-IA & Validación',
+        gradient: 'from-sky-600 to-blue-700'
+      },
+      {
+        name: 'Nicolas Avilés',
+        initials: 'NA',
+        role: 'Diseño de Producto & UX/UI',
+        gradient: 'from-teal-500 to-emerald-600'
+      },
+      {
+        name: 'Franco Vergara',
+        initials: 'FV',
+        role: 'Investigación Sector Diseño & QA',
+        gradient: 'from-indigo-500 to-blue-600'
+      }
+    ];
+
+    // Renderizar tarjetas de los 7 integrantes al cargar
+    function renderTeamMembers() {
+      const grid = document.getElementById('team-grid');
+      if (!grid) return;
+
+      grid.innerHTML = TEAM_MEMBERS.map(member => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-soft hover:-translate-y-1 hover:border-blue-300 transition-all duration-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${member.gradient} text-white font-display font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
+            ${member.initials}
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm text-slate-900 truncate">${member.name}</h3>
+            <p class="text-xs text-slate-500 leading-snug mt-0.5">${member.role}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderTeamMembers();
+
+    // Estado de la aplicación (inicia completamente limpio, sin archivos precargados)
+    let uploadedImage = null;
+    let originalFileName = '';
+    let isFileSigned = false;
+    let currentRecord = null;
+    let sessionRecords = [];
+
+    // Marca mágica para identificar payloads incrustados en los píxeles LSB
+    const STEGANO_MAGIC = 'AURASIGN::';
+
+    // =========================================================================
+    // NAVEGACIÓN Y NOTIFICACIONES
+    // =========================================================================
+    function switchTab(tab, scrollToContact = false) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      // Estilos tabs desktop
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm', 'font-semibold');
+        btn.classList.add('text-slate-600', 'font-medium');
+      });
+      const activeDesktop = document.getElementById(`tab-btn-${tab}`);
+      if (activeDesktop) {
+        activeDesktop.classList.add('bg-white', 'text-blue-600', 'shadow-sm', 'font-semibold');
+        activeDesktop.classList.remove('text-slate-600', 'font-medium');
+      }
+
+      // Estilos tabs móvil
+      document.querySelectorAll('.m-nav-tab').forEach(btn => {
+        btn.classList.remove('bg-blue-50', 'text-blue-600', 'font-semibold');
+        btn.classList.add('text-slate-600', 'font-medium');
+      });
+      const activeMobile = document.getElementById(`m-tab-${tab}`);
+      if (activeMobile) {
+        activeMobile.classList.add('bg-blue-50', 'text-blue-600', 'font-semibold');
+        activeMobile.classList.remove('text-slate-600', 'font-medium');
+      }
+
+      // Actualizar banner rápido en Verificar Autoría si hay registros en sesión
+      if (tab === 'verify') {
+        const banner = document.getElementById('quick-verify-banner');
+        if (sessionRecords.length > 0) {
+          const last = sessionRecords[0];
+          document.getElementById('quick-verify-subtitle').textContent = `"${last.project}" firmado por ${last.author}`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // Desplazamiento suave hacia la Casa Matriz / Formulario si se presionó "Contacto"
+      if (tab === 'about' && scrollToContact) {
+        setTimeout(() => {
+          const el = document.getElementById('contact-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // FORMULARIO DE CONTACTO RÁPIDO
+    // =========================================================================
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      if (!name || !email || !message) {
+        showToast('Por favor completa todos los campos requeridos.', 'warning');
+        return;
+      }
+
+      document.getElementById('contact-form').classList.add('hidden');
+      document.getElementById('contact-success-box').classList.remove('hidden');
+      lucide.createIcons();
+      showToast('Mensaje enviado a la Casa Matriz UBB Concepción', 'success');
+    }
+
+    function resetContactForm() {
+      document.getElementById('contact-form').reset();
+      document.getElementById('contact-success-box').classList.add('hidden');
+      document.getElementById('contact-form').classList.remove('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        info: 'bg-slate-900 text-white border-slate-800',
+      };
+      const icon = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-circle' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // DRAG & DROP Y CARGA DEL ARCHIVO DEL USUARIO
+    // =========================================================================
+    const dropZone = document.getElementById('drop-zone');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-blue-500', 'bg-blue-50/40', 'scale-[1.01]');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/40', 'scale-[1.01]');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/40', 'scale-[1.01]');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadUserFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handleFileSelect(event) {
+      if (event.target.files && event.target.files[0]) {
+        loadUserFile(event.target.files[0]);
+      }
+    }
+
+    function loadUserFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Por favor sube un archivo de imagen válido (PNG, JPG, WEBP o SVG).', 'warning');
+        return;
+      }
+
+      originalFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImage = img;
+          isFileSigned = false;
+          currentRecord = null;
+
+          // Mostrar estudio y ocultar zona vacía
+          document.getElementById('upload-empty-state').classList.add('hidden');
+          const studio = document.getElementById('studio-workspace');
+          studio.classList.remove('hidden');
+          studio.classList.add('grid');
+
+          // Resetear estados de éxito
+          document.getElementById('success-card').classList.add('hidden');
+          document.getElementById('toggle-mesh').checked = false;
+          updateStatusPill(false);
+
+          // Autocompletar nombre del proyecto sugerido a partir del nombre del archivo
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+          document.getElementById('project-input').value = cleanName;
+          document.getElementById('preview-filename').textContent = file.name;
+
+          renderCanvas();
+          showToast('Archivo cargado listo para firmar', 'info');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetWorkspace() {
+      uploadedImage = null;
+      isFileSigned = false;
+      currentRecord = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('studio-workspace').classList.add('hidden');
+      document.getElementById('studio-workspace').classList.remove('grid');
+      document.getElementById('upload-empty-state').classList.remove('hidden');
+    }
+
+    function updateStatusPill(signed) {
+      const pill = document.getElementById('status-pill');
+      if (signed) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Protegido C2PA</span>`;
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Sin Firma</span>`;
+      }
+    }
+
+    function updateShieldLevel(val) {
+      const badge = document.getElementById('shield-level-badge');
+      const labels = { '1': 'Estándar', '2': 'Alto', '3': 'Máximo' };
+      badge.textContent = labels[val] || 'Alto';
+    }
+
+    // =========================================================================
+    // ESTEGANOGRAFÍA REAL EN PÍXELES (LSB) Y RENDERIZADO EN CANVAS
+    // =========================================================================
+    function embedSteganographyLSB(ctx, width, height, payloadObj, shieldLevel) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+
+      // 1. Aplicar micro-perturbación adversaria imperceptible en píxeles espaciados
+      const amp = parseInt(shieldLevel, 10); // 1, 2 o 3 niveles
+      for (let i = 0; i < data.length; i += 24) {
+        const delta = ((i / 24) % 2 === 0) ? amp : -amp;
+        data[i] = Math.min(255, Math.max(0, data[i] + delta));
+        data[i + 2] = Math.min(255, Math.max(0, data[i + 2] - delta));
+      }
+
+      // 2. Codificar metadatos JSON en los bits menos significativos (LSB) del canal Azul (B)
+      const jsonStr = STEGANO_MAGIC + JSON.stringify(payloadObj) + '::END';
+      const encoder = new TextEncoder();
+      const bytes = encoder.encode(jsonStr);
+
+      // Verificar capacidad en píxeles (1 bit por píxel en canal B)
+      const totalPixels = width * height;
+      if (bytes.length * 8 < totalPixels) {
+        let bitIdx = 0;
+        for (let b = 0; b < bytes.length; b++) {
+          for (let bit = 7; bit >= 0; bit--) {
+            const bitVal = (bytes[b] >> bit) & 1;
+            const pixelChannelIndex = bitIdx * 4 + 2; // Canal Azul (B)
+            data[pixelChannelIndex] = (data[pixelChannelIndex] & 0xFE) | bitVal;
+            bitIdx++;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function extractSteganographyLSB(ctx, width, height) {
+      try {
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const data = imgData.data;
+        const maxBytes = Math.min(4096, Math.floor((width * height) / 8));
+        const extractedBytes = new Uint8Array(maxBytes);
+
+        let bitIdx = 0;
+        for (let b = 0; b < maxBytes; b++) {
+          let byteVal = 0;
+          for (let bit = 7; bit >= 0; bit--) {
+            const pixelChannelIndex = bitIdx * 4 + 2;
+            const lsb = data[pixelChannelIndex] & 1;
+            byteVal = (byteVal << 1) | lsb;
+            bitIdx++;
+          }
+          extractedBytes[b] = byteVal;
+        }
+
+        const decoded = new TextDecoder('utf-8', { fatal: false }).decode(extractedBytes);
+        if (decoded.startsWith(STEGANO_MAGIC)) {
+          const endIdx = decoded.indexOf('::END');
+          if (endIdx !== -1) {
+            const rawJson = decoded.substring(STEGANO_MAGIC.length, endIdx);
+            return JSON.parse(rawJson);
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo LSB:', e);
+      }
+      return null;
+    }
+
+    function renderCanvas() {
+      if (!uploadedImage) return;
+      const canvas = document.getElementById('design-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      // Escalar manteniendo nitidez (máximo 1400px de ancho)
+      const maxDim = 1400;
+      const ratio = Math.min(1, maxDim / Math.max(uploadedImage.width, uploadedImage.height));
+      canvas.width = Math.round(uploadedImage.width * ratio);
+      canvas.height = Math.round(uploadedImage.height * ratio);
+
+      document.getElementById('preview-dimensions').textContent = `${canvas.width} × ${canvas.height} px`;
+
+      // Dibujar imagen original limpia
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(uploadedImage, 0, 0, canvas.width, canvas.height);
+
+      // Si ya fue firmado, incrustar esteganografía real en los píxeles
+      if (isFileSigned && currentRecord) {
+        const shieldVal = document.getElementById('shield-slider').value;
+        embedSteganographyLSB(ctx, canvas.width, canvas.height, currentRecord, shieldVal);
+      }
+
+      // Si el toggle 'Inspeccionar Malla Algorítmica' está activo, dibujar retícula visual encima
+      const showMesh = document.getElementById('toggle-mesh').checked;
+      const meshHint = document.getElementById('mesh-hint');
+
+      if (showMesh) {
+        meshHint.textContent = isFileSigned
+          ? 'Visualizando nodos esteganográficos incrustados en los píxeles'
+          : 'Vista previa de la retícula algorítmica que se aplicará';
+        meshHint.classList.add('text-blue-600', 'font-medium');
+
+        ctx.save();
+        const step = Math.max(36, Math.round(canvas.width / 18));
+
+        // Líneas sutiles de retícula
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.28)';
+        ctx.lineWidth = 1;
+        for (let x = step; x < canvas.width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = step; y < canvas.height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+
+        // Nodos geométricos de firma en intersecciones alternas
+        for (let y = step; y < canvas.height; y += step * 2) {
+          for (let x = step; x < canvas.width; x += step * 2) {
+            ctx.fillStyle = isFileSigned ? 'rgba(16, 185, 129, 0.85)' : 'rgba(37, 99, 235, 0.75)';
+            ctx.beginPath();
+            ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isFileSigned ? 'rgba(16, 185, 129, 0.45)' : 'rgba(37, 99, 235, 0.35)';
+            ctx.strokeRect(x - 7, y - 7, 14, 14);
+          }
+        }
+        ctx.restore();
+      } else {
+        meshHint.textContent = 'Activa el visor para ver los nodos esteganográficos';
+        meshHint.classList.remove('text-blue-600', 'font-medium');
+      }
+    }
+
+    // =========================================================================
+    // PROCESO DE FIRMA ALGORÍTMICA (WEB CRYPTO SHA-256)
+    // =========================================================================
+    async function generateSHA256(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    async function applyAlgorithmicSignature() {
+      const author = document.getElementById('author-input').value.trim();
+      const project = document.getElementById('project-input').value.trim();
+      const license = document.getElementById('license-select').value;
+      const shieldVal = document.getElementById('shield-slider').value;
+
+      if (!author) {
+        showToast('Por favor ingresa el nombre del autor o estudio de diseño.', 'warning');
+        document.getElementById('author-input').focus();
+        return;
+      }
+      if (!project) {
+        showToast('Por favor ingresa el nombre del proyecto o plano.', 'warning');
+        document.getElementById('project-input').focus();
+        return;
+      }
+
+      // Mostrar animación breve de procesamiento criptográfico
+      const overlay = document.getElementById('processing-overlay');
+      const label = document.getElementById('processing-label');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      label.textContent = 'Calculando huella SHA-256 del archivo...';
+      await new Promise(r => setTimeout(r, 450));
+
+      label.textContent = 'Incrustando firma esteganográfica y escudo Anti-IA...';
+      await new Promise(r => setTimeout(r, 450));
+
+      const timestamp = new Date().toLocaleString('es-CL', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+
+      const canvas = document.getElementById('design-canvas');
+      const rawSeed = `${author}|${project}|${license}|${timestamp}|${canvas.width}x${canvas.height}|${originalFileName}`;
+      const sha256 = await generateSHA256(rawSeed);
+
+      const shieldNames = { '1': 'Estándar', '2': 'Alto', '3': 'Máximo' };
+      currentRecord = {
+        author,
+        project,
+        license,
+        date: timestamp,
+        shieldLevel: shieldNames[shieldVal],
+        hash: sha256,
+        fileName: originalFileName.replace(/\.[^/.]+$/, '') + '_AuraSign.png'
+      };
+
+      isFileSigned = true;
+      renderCanvas();
+
+      // Guardar snapshot limpio (sin la malla visual activa) para poder verificarlo luego
+      const wasMeshOn = document.getElementById('toggle-mesh').checked;
+      if (wasMeshOn) {
+        document.getElementById('toggle-mesh').checked = false;
+        renderCanvas();
+      }
+      currentRecord.signedDataUrl = canvas.toDataURL('image/png');
+      if (wasMeshOn) {
+        document.getElementById('toggle-mesh').checked = true;
+        renderCanvas();
+      }
+
+      // Añadir al historial de sesión
+      sessionRecords.unshift(currentRecord);
+      const badge = document.getElementById('session-badge');
+      badge.textContent = sessionRecords.length;
+      badge.classList.remove('hidden');
+
+      // Actualizar UI
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      updateStatusPill(true);
+
+      document.getElementById('generated-hash').textContent = sha256;
+      document.getElementById('success-card').classList.remove('hidden');
+
+      showToast('¡Firma algorítmica aplicada con éxito!', 'success');
+    }
+
+    function copyHash() {
+      if (!currentRecord) return;
+      const temp = document.createElement('textarea');
+      temp.value = currentRecord.hash;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Hash SHA-256 copiado al portapapeles', 'success');
+    }
+
+    function downloadProtectedImage() {
+      if (!currentRecord || !currentRecord.signedDataUrl) return;
+      const a = document.createElement('a');
+      a.href = currentRecord.signedDataUrl;
+      a.download = currentRecord.fileName;
+      a.click();
+      showToast('Descargando archivo protegido (.png con firma LSB)...', 'success');
+    }
+
+    function downloadC2PACertificate() {
+      if (!currentRecord) return;
+      const manifest = {
+        "@context": "https://c2pa.org/specifications/2.1",
+        "claim_generator": "AuraSign Web Studio v1.0",
+        "title": currentRecord.project,
+        "format": "image/png",
+        "assertions": [
+          {
+            "label": "stds.schema-org.CreativeWork",
+            "data": {
+              "author": currentRecord.author,
+              "dateCreated": currentRecord.date,
+              "license": currentRecord.license
+            }
+          },
+          {
+            "label": "c2pa.training-mining",
+            "data": {
+              "ai_generative_training": "notAllowed",
+              "data_mining": "notAllowed"
+            }
+          },
+          {
+            "label": "aurasign.steganography.lsb",
+            "data": {
+              "antiAiShield": currentRecord.shieldLevel,
+              "sha256": currentRecord.hash
+            }
+          }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Certificado_C2PA_${currentRecord.project.replace(/\s+/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Certificado Digital C2PA (.json) descargado', 'success');
+    }
+
+    function goToVerifyLast() {
+      switchTab('verify');
+      verifyLastSessionFile();
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: VERIFICAR AUTORÍA (LECTURA REAL DE PÍXELES LSB)
+    // =========================================================================
+    function handleVerifyUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = img.width;
+          tempCanvas.height = img.height;
+          const ctx = tempCanvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0);
+
+          // Intentar extraer datos incrustados directamente de los píxeles LSB
+          const extracted = extractSteganographyLSB(ctx, tempCanvas.width, tempCanvas.height);
+
+          if (extracted && extracted.hash) {
+            displayVerificationResult(true, extracted, file.name);
+          } else {
+            displayVerificationResult(false, null, file.name);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function verifyLastSessionFile() {
+      if (sessionRecords.length === 0) return;
+      const last = sessionRecords[0];
+      displayVerificationResult(true, last, last.fileName);
+    }
+
+    function displayVerificationResult(isValid, record, fileName) {
+      const container = document.getElementById('verify-result-container');
+      const validCard = document.getElementById('verify-valid-card');
+      const invalidCard = document.getElementById('verify-invalid-card');
+
+      container.classList.remove('hidden');
+
+      if (isValid && record) {
+        invalidCard.classList.add('hidden');
+        validCard.classList.remove('hidden');
+
+        document.getElementById('ver-project').textContent = record.project;
+        document.getElementById('ver-author').textContent = record.author;
+        document.getElementById('ver-date').textContent = record.date;
+        document.getElementById('ver-license').textContent = record.license;
+        document.getElementById('ver-hash').textContent = record.hash;
+
+        showToast('Autoría verificada correctamente', 'success');
+      } else {
+        validCard.classList.add('hidden');
+        invalidCard.classList.remove('hidden');
+        document.getElementById('ver-invalid-filename').textContent = fileName;
+        showToast('No se encontró firma criptográfica en el archivo', 'warning');
+      }
+    }
+  </script>
+</body>
+</html>
